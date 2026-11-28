@@ -372,7 +372,6 @@ __attribute__ ((section (".text.sddriver"))) static int sdcard_switch(struct SDC
 
 	ctx->hs_status = 0xFFFF;
 	sdblock2mem_dma_enable_write(sc, 0);
-	(void)sdblock2mem_dma_enable_read(sc); /* ordered after the write: the DMA is disabled from now on */
 	delay(50);
 	sdblock2mem_dma_base_write(sc, SDCARD_BUF_DMA_ADDR);
 	sdblock2mem_dma_length_write(sc, 64);
@@ -462,6 +461,7 @@ static int sdcard_init(struct SDCardContext* ctx) {
 	int v2 = 1;
 	int res;
 
+	sdirq_enable_write(sc, 0);
 	/* known state: no DMA */
 	sdblock2mem_dma_enable_write(sc, 0);
 	sdmem2block_dma_enable_write(sc, 0);
@@ -641,7 +641,6 @@ __attribute__ ((section (".text.sddriver"))) static int sdcard_read_once(struct 
 
 	/* with enable == 0 the DMA drops whatever was left in its FIFO; give it time to drain */
 	sdblock2mem_dma_enable_write(sc, 0);
-	(void)sdblock2mem_dma_enable_read(sc); /* ordered after the write: the DMA is disabled from now on */
 	delay(50);
 
 	sdblock2mem_dma_base_write(sc, SDCARD_BUF_DMA_ADDR);
@@ -739,7 +738,6 @@ __attribute__ ((section (".text.sddriver"))) static int sdcard_app_send_num_wr_b
 	int res;
 
 	sdblock2mem_dma_enable_write(sc, 0);
-	(void)sdblock2mem_dma_enable_read(sc); /* ordered after the write: the DMA is disabled from now on */
 	delay(50);
 	sdblock2mem_dma_base_write(sc, SDCARD_BUF_DMA_ADDR);
 	sdblock2mem_dma_length_write(sc, 4);
