@@ -31,7 +31,8 @@ HOSTCFLAGS+=${FEATURES}
 ASFEATURES=$(if $(findstring -DENABLE_SDCARD,${FEATURES}),--defsym ENABLE_SDCARD=1)
 
 NS816DECLROMDIR=./ns816-declrom
-NUBUS_CHECKSUM=${NS816DECLROMDIR}/nubus_checksum
+# plain C equivalent of ${NS816DECLROMDIR}/nubus_checksum (no C++/Abseil/gflags/glog needed)
+DECLROM_CHECKSUM=./declrom_checksum
 PROCESS_ROM=${NS816DECLROMDIR}/process_rom
 
 APPLEINCS=${NS816DECLROMDIR}/atrap.inc ${NS816DECLROMDIR}/declrom.inc ${NS816DECLROMDIR}/globals.inc
@@ -59,8 +60,8 @@ gen_mode: gen_mode.c
 ${GEN_ASM}: gen_mode
 	./gen_mode ${HRES} ${VRES}
 
-$(NUBUS_CHECKSUM): ${NS816DECLROMDIR}/nubus_checksum.cc ${NS816DECLROMDIR}/nubus_crc.cc
-	g++ -std=c++11 $^ -lglog -lgflags -labsl_strings -o $@
+$(DECLROM_CHECKSUM): declrom_checksum.c
+	$(HOSTCC) -Wall -O2 $< -o $@
 
 vid_decl_rom.o: vid_decl_rom.s NuBusFPGADrvr.s NuBusFPGARAMDskDrvr.s ${APPLEINCS} DepVideo.inc ${GEN_ASM} goblin_param.inc
 	rm -f res.inc
@@ -84,15 +85,15 @@ vid_decl_rom.elf: linker.ld vid_decl_rom.o ${CSRC:.c=.o} # linker script must be
 vid_decl_rom.raw: vid_decl_rom.elf
 	${OBJCOPY} $^ $@ --input-target=elf32-m68k --output-target=binary
 
-vid_decl_rom.bin: vid_decl_rom.raw $(NUBUS_CHECKSUM)
-	${NUBUS_CHECKSUM} --input_file $< --output_file $@ --output_size 32768
+vid_decl_rom.bin: vid_decl_rom.raw $(DECLROM_CHECKSUM)
+	${DECLROM_CHECKSUM} --input_file $< --output_file $@ --output_size 32768
 	dd if=dump.cpr of=vid_decl_rom.bin bs=1 conv=notrunc
 
 goblin_param.inc: ../../csr.csv
 	./gen_goblin_audio_param.sh
 
 clean:
-	rm -f res.inc ${CSRC_ASM} *.o vid_decl_rom.srec vid_decl_rom.raw vid_decl_rom.dir vid_decl_rom.l VidRom*.s gen_mode goblin_param.inc
+	rm -f res.inc ${CSRC_ASM} *.o vid_decl_rom.srec vid_decl_rom.raw vid_decl_rom.dir vid_decl_rom.l VidRom*.s gen_mode goblin_param.inc declrom_checksum
 
 append_romdir: append_romdir.c
 	${HOSTCC} $< -o $@
