@@ -3,8 +3,9 @@
 GOODPHY=`grep csr_base,ddrphy csr.csv | awk -F, '{ print $3 }'`
 GOODSDRAM=`grep csr_base,sdram csr.csv | awk -F, '{ print $3 }'`
 
-USEPHY=`grep ddrphy_base *soc.py | awk '{ print $3 }' | sed -e 's/,.*//'`
-USESDRAM=`grep sdram_dfii_base *soc.py | awk '{ print $3 }' | sed -e 's/,.*//'`
+# the 'name = 0x...' assignment (or keyword argument), not the other uses of the name
+USEPHY=`grep -h -E '^[[:space:]]*ddrphy_base[[:space:]]*=[[:space:]]*0x' *soc.py | head -1 | sed -e 's/.*=[[:space:]]*//' -e 's/[ ,#].*//'`
+USESDRAM=`grep -h -E '^[[:space:]]*sdram_dfii_base[[:space:]]*=[[:space:]]*0x' *soc.py | head -1 | sed -e 's/.*=[[:space:]]*//' -e 's/[ ,#].*//'`
 
 RET=0
 
