@@ -65,7 +65,7 @@ $(DECLROM_CHECKSUM): declrom_checksum.c
 
 vid_decl_rom.o: vid_decl_rom.s NuBusFPGADrvr.s NuBusFPGARAMDskDrvr.s ${APPLEINCS} DepVideo.inc ${GEN_ASM} goblin_param.inc
 	rm -f res.inc
-	echo -e "HRES=${HRES}\nVRES=${VRES}\n" | tee res.inc
+	/bin/echo -e "HRES=${HRES}\nVRES=${VRES}\n" | tee res.inc
 	${AS} ${ARCHFLAGS} ${ASFEATURES} -I${NS816DECLROMDIR} $< -o $@ -a > vid_decl_rom.l
 
 myrle.o: myrle.c
